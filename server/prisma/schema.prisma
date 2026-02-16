@@ -1,0 +1,35 @@
+// This tells Prisma to generate a JavaScript client we can use in our code
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"         // We're using PostgreSQL database
+  url      = env("DATABASE_URL")  // Connection string from .env file
+}
+
+// MODEL 1: Restaurant Table
+// This defines the structure of the "Restaurant" table in our database
+model Restaurant {
+  id        Int       @id @default(autoincrement())      // autoincrement() means: 1, 2, 3, 4... automatically
+  name      String
+  location  String?
+  createdAt DateTime  @default(now())
+  updatedAt DateTime  @updatedAt
+  stations  Station[]
+}
+
+// MODEL 2: Station Table
+// This defines the structure of the "Station" table (tables/seats in restaurant)
+model Station {
+  id            Int        @id @default(autoincrement())
+  restaurant_id Int                                           // FOREIGN KEY: Links this station to a restaurant
+  name          String
+  title_type    String
+  status        String     @default("available")
+  createdAt     DateTime   @default(now())
+  updatedAt     DateTime   @updatedAt
+  restaurant    Restaurant @relation(fields: [restaurant_id], references: [id], onDelete: Cascade)     // RELATIONSHIP: Each station belongs to one restaurant. // onDelete: Cascade means: if restaurant is deleted, delete all its stations too
+  
+  @@index([restaurant_id])                       // INDEX: Makes searching by restaurant_id faster
+}
